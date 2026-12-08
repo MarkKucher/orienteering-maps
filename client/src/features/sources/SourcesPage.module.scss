@@ -1,0 +1,89 @@
+@use '../../shared/ui/controls';
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 310px);
+  align-items: start;
+  gap: 16px;
+}
+.formFields {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  padding: 0;
+  margin: 15px 0 0;
+  border: 0;
+}
+.formFields > button { justify-self: start; }
+.sourceMethods { display: flex; flex-wrap: wrap; gap: 7px; }
+.sourceMethods button[aria-pressed="true"] {
+  @include controls.pressed-button;
+}
+
+.method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font-size: 0.875rem;
+}
+.method legend { padding: 0; margin-bottom: 5px; font-weight: 560; }
+.method label { display: flex; align-items: center; gap: 5px; }
+.method input { margin: 0; }
+.coordinateGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+.field {
+  @include controls.field-label(5px);
+}
+.field input, .field select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  @include controls.input-surface;
+  color: #385048;
+  font-size: 0.88rem;
+  font-weight: 400;
+}
+.field input[type="file"] { padding: 4px; }
+.field input::file-selector-button {
+  margin-right: 7px;
+  padding: 6px 8px;
+  color: #214f40;
+  background: #e4efe5;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.scaleInput {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+}
+.scaleInput input { width: 7.5rem; }
+.hint, .coverage { margin: 0; font-size: 0.875rem; }
+.hint { margin-top: -9px; }
+.coverage {
+  justify-self: start;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #eef4ed;
+}
+.content .progress { margin: 12px 0 0; }
+.content .error { color: #9c3420; margin: 12px 0 0; }
+.files {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  font-size: 0.9rem;
+}
+.files dt { color: #516159; }
+.files dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 680px) {
+  .content { grid-template-columns: minmax(0, 510px); }
+}

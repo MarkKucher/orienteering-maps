@@ -1,0 +1,75 @@
+@use './controls';
+
+.heading {
+  max-width: 680px;
+  margin-bottom: 27px;
+}
+.heading h1 {
+  margin: 0 0 7px;
+  color: #15382c;
+  font-size: clamp(2.2rem, 5vw, 3.65rem);
+  font-weight: 680;
+  line-height: 1.07;
+  letter-spacing: -0.065em;
+}
+.heading p { margin: 0; color: #516159; }
+
+.panel {
+  min-width: 0;
+  padding: 17px;
+  background: #fff;
+  border: 1px solid #d5ded5;
+  border-radius: 12px;
+}
+.panel h2 {
+  margin: 0;
+  color: #1d382d;
+  font-size: 1.05rem;
+  font-weight: 660;
+}
+.panel p { color: #516159; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 5px 11px;
+  border: 1px solid #d0dad1;
+  border-radius: 6px;
+  background: #fff;
+  color: #234b3c;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 620;
+  text-decoration: none;
+}
+.secondary:hover { background: #edf4ed; }
+.primary { background: #1c5943; border-color: #1c5943; color: #fff; }
+.primary:hover { background: #164734; }
+.button:disabled { opacity: 0.55; cursor: wait; }
+
+.field {
+  @include controls.field-label(4px);
+}
+.fieldInput {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: 7px;
+  @include controls.input-surface;
+  white-space: nowrap;
+}
+.fieldInput input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--mono);
+}
+.fieldInput:focus-within { outline: 2px solid #276948; outline-offset: 2px; }
+.fieldInput input:focus-visible { outline: none; }
+.fieldInput span { color: #4a6054; font-weight: 400; font-size: 0.77rem; }
