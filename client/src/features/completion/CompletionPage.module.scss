@@ -1,0 +1,45 @@
+@use '../../shared/ui/controls';
+
+.workspace {
+  display: grid;
+  grid-template-areas: 'canvas sidebar';
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 310px);
+  align-items: start;
+  gap: 16px;
+}
+
+.sidebar { grid-area: sidebar; min-width: 0; display: grid; gap: 12px; }
+.canvas { grid-area: canvas; padding: 0; overflow: hidden; }
+.controls { display: grid; gap: 10px; }
+.controls p { margin: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
+.controls .error { color: #9c3420; }
+
+.file { @include controls.field-label(5px); }
+.file input {
+  @include controls.input-surface;
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+  font-weight: 400;
+}
+
+.opacity { @include controls.field-label(4px); }
+.opacity > span { display: flex; justify-content: space-between; gap: 8px; }
+.opacity > span span { color: #365447; font-family: var(--mono); font-weight: 400; }
+.opacity input { width: 100%; margin: 0; }
+
+.mapBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 15px;
+  color: #516159;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 730px) {
+  .workspace { grid-template-areas: 'sidebar' 'canvas'; grid-template-columns: minmax(0, 1fr); }
+}

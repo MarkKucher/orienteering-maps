@@ -15,10 +15,13 @@
 | How OSM ways and relations become editable polygons | [`osmAreas.ts`](../client/src/shared/map/osmAreas.ts) |
 | How two clicks divide a polygon | [`sectionCut.ts`](../client/src/features/separator/sectionCut.ts) |
 | How edited polygons become geographic vectors | [`sectionsGeoJson.ts`](../client/src/features/separator/sectionsGeoJson.ts) |
+| How Vyplňovač loads sections and controls the preview | [`CompletionPage.tsx`](../client/src/features/completion/CompletionPage.tsx) |
+| How the preview and exporter get their area and line objects | [`draftMap.ts`](../client/src/features/completion/draftMap.ts) |
+| How the editable Mapper file is written | [`xmap.ts`](../client/src/features/completion/xmap.ts) |
 | How the shared canvas pans and zooms | [`MapViewport.tsx`](../client/src/shared/map/MapViewport.tsx) |
 | The Express service and its health endpoint | [`server/src/index.ts`](../server/src/index.ts) |
 
-For an initial read, follow `App.tsx`, then `SourcesPage.tsx`, `AlignmentPage.tsx` and `SeparatorPage.tsx`. Open the math and file-format code when you reach the corresponding calls.
+For an initial read, follow `App.tsx`, then `SourcesPage.tsx`, `AlignmentPage.tsx`, `SeparatorPage.tsx` and `CompletionPage.tsx`. Open the math and file-format code when you reach the corresponding calls.
 
 ## How data flows
 
@@ -26,7 +29,9 @@ For an initial read, follow `App.tsx`, then `SourcesPage.tsx`, `AlignmentPage.ts
 2. `App.tsx` stores the loaded layers, alignment and section history in React state. They remain available while navigating between pages. Loading new sources or refreshing the browser starts a new editing session. [App state](../client/src/App.tsx)
 3. The shared map code projects longitude and latitude to local metres. Zarovnávač applies a separate transform to each layer. The canvas holds its own view state for pan and zoom. [Map coordinates](../client/src/shared/map/mapCoordinates.ts)
 4. The versioned JSON stores each layer's offsets, rotation, scale multiplier and opacity. Reopen it with the same inputs to restore the alignment. [JSON reader and writer](../client/src/features/alignment/alignmentConfig.ts)
-5. Rozbíjač starts from the OSM polygons clipped to the source map extent. It stores cuts in the OSM layer's local coordinates so edits follow that layer if you adjust its alignment later. The export applies the alignment once and writes WGS84 longitude and latitude. Each GeoJSON polygon carries its selected `kind`, source ID and OSM tags. The original OSM extract supplies the road and path geometry for later stages. [Section creation](../client/src/features/separator/sections.ts) · [GeoJSON export](../client/src/features/separator/sectionsGeoJson.ts)
+5. Rozbíjač starts from the OSM polygons clipped to the source map extent. It stores cuts in the OSM layer's local coordinates so edits follow that layer if you adjust its alignment later. The export applies the alignment once and writes WGS84 longitude and latitude. Each GeoJSON polygon carries its selected `kind`, source ID and OSM tags. [Section creation](../client/src/features/separator/sections.ts) · [GeoJSON export](../client/src/features/separator/sectionsGeoJson.ts)
+6. Vyplňovač converts current sections into aligned map coordinates. For a saved file, the imported geographic coordinates already include the alignment. The current section export carries polygons, so the draft gets roads, paths and watercourses from the original OSM extract. A prototype GeoJSON that also contains lines supplies its own line geometry. [GeoJSON import](../client/src/features/completion/importSections.ts) · [Draft assembly](../client/src/features/completion/draftMap.ts)
+7. The SVG preview and XMAP exporter share the draft geometry and symbol palette. XMAP writes version 9, with georeferencing based on the source-area centre and the map scale selected in Sources. The reference layers and opacity sliders belong to the browser preview. [Shared symbols](../client/src/features/completion/mapperSymbols.ts) · [Mapper XML format](https://www.openorienteering.org/api-docs/mapper/file_format.html)
 
 ## Where to put changes
 
@@ -39,4 +44,3 @@ For an initial read, follow `App.tsx`, then `SourcesPage.tsx`, `AlignmentPage.ts
 | Module | Intended responsibility |
 | --- | --- |
 | Zarovnávač | Align the aerial image and OSM layers. The current version supports manual rotation. Magnetic declination support is a future addition. |
-| Vyplňovač | Use the aligned inputs and edited sections to prepare a map that can be opened in OpenOrienteering Mapper. |

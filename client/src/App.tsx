@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes } from 'react-router'
 import AlignmentPage from './features/alignment/AlignmentPage'
 import { initialAlignment } from './features/alignment/alignment'
 import type { Alignment } from './features/alignment/alignment'
+import CompletionPage from './features/completion/CompletionPage'
+import type { ImportedSections } from './features/completion/draftMap'
 import SeparatorPage from './features/separator/SeparatorPage'
 import { createSections } from './features/separator/sections'
 import type { Section } from './features/separator/sections'
@@ -18,6 +20,7 @@ export default function App() {
   const [sources, setSources] = useState<MapSources | null>(null)
   const [alignment, setAlignment] = useState(initialAlignment)
   const [sectionHistory, setSectionHistory] = useState<Section[][]>([])
+  const [importedSections, setImportedSections] = useState<ImportedSections | null>(null)
   const photoUrl = sources?.photo.url
 
   useEffect(() => {
@@ -26,6 +29,7 @@ export default function App() {
 
   function openSources(loaded: MapSources, configuration: Alignment = initialAlignment) {
     setSectionHistory([createSections(loaded.map)])
+    setImportedSections(null)
     setSources(loaded)
     setAlignment(configuration)
   }
@@ -39,6 +43,7 @@ export default function App() {
             <NavLink to="/" end>Sources</NavLink>
             <NavLink to="/alignment">Zarovnávač</NavLink>
             <NavLink to="/separator">Rozbíjač</NavLink>
+            <NavLink to="/completion">Vyplňovač</NavLink>
           </nav>
         </div>
       </header>
@@ -56,6 +61,18 @@ export default function App() {
               <PageHeading title="Rozbíjač" description="Split and classify mapped sections." />
               <Panel>
                 <p>Load an OSM extract and aerial image to start editing sections.</p>
+                <ButtonLink to="/" variant="primary">Choose source files</ButtonLink>
+              </Panel>
+            </>
+          )} />
+          <Route path="/completion" element={sources ? (
+            <CompletionPage key={sources.photo.url} sources={sources} alignment={alignment}
+              sections={sectionHistory[sectionHistory.length - 1]} imported={importedSections} onImport={setImportedSections} />
+          ) : (
+            <>
+              <PageHeading title="Vyplňovač" description="Preview and export an orienteering map." />
+              <Panel>
+                <p>Load the original OSM extract and aerial image. You can then use the workspace sections or load a saved GeoJSON.</p>
                 <ButtonLink to="/" variant="primary">Choose source files</ButtonLink>
               </Panel>
             </>

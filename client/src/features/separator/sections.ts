@@ -18,7 +18,7 @@ export const sectionKinds = {
 export type SectionKind = keyof typeof sectionKinds
 export type Section = OsmArea & { kind: SectionKind }
 
-function kindFromTags(tags: OsmTags): SectionKind {
+export function sectionKindFromTags(tags: OsmTags): SectionKind {
   if (tags.building && tags.building !== 'no') return 'building'
   if (tags.natural === 'water' || tags.water || tags.waterway === 'riverbank'
     || ['reservoir', 'basin'].includes(tags.landuse)) return 'water'
@@ -51,7 +51,7 @@ export function createSections({ areas, frame: { x, y, width, height } }: OsmMap
       // An invalid source area should not prevent editing the other areas.
       continue
     }
-    const kind = kindFromTags(tags)
+    const kind = sectionKindFromTags(tags)
     pieces.forEach((piece, index) => {
       sections.push({
         id: pieces.length === 1 ? id : `${id}/clip${index + 1}`,

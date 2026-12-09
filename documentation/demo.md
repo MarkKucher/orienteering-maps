@@ -27,4 +27,11 @@ At 1:4000, 1 mm on paper represents 4 m on the ground. You can point to the map 
 4. Choose one of the resulting pieces and change its **Section type** to a class such as **Paving**, **Forest** or **Open land with trees**. **Undo last edit** steps back through cuts and classifications.
 5. Select **Save sections GeoJSON** and keep it alongside the original inputs and your alignment JSON. The downloaded file contains geographic polygons with the chosen classes and OSM source IDs.
 
-The current demo ends with the section export. [Planned workflow](architecture.md#planned-modules)
+## Preview and export to Mapper
+
+1. Select **Continue to Vyplňovač**. The map uses the current workspace sections and draws roads, paths and waterways from the OSM extract.
+2. To demonstrate using a saved file, select **Load sections GeoJSON** and pick `sections.geojson`. Keep the original OSM extract, aerial image and alignment loaded. **Use workspace sections** switches back to the current Rozbíjač edits.
+3. Use the **Aerial image**, **OSM vectors** and **Drawn map** opacity sliders to compare the layers. Set the first two to 0% and the drawn map to 100% to review the vectors. The sliders affect the browser preview.
+4. Choose **Export Mapper file (.xmap)**. In OpenOrienteering Mapper, use **File → Open** and pick the downloaded file. The area and line objects are editable, and the export uses the scale shown in the preview. [Mapper File menu](https://www.openorienteering.org/mapper-manual/pages/file_menu.html)
+
+The export is a draft with a small symbol palette. Check the mapped surfaces and symbol choices before using it as a finished map.

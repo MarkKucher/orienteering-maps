@@ -136,6 +136,7 @@ export default function SeparatorPage({ sources, alignment, history, setHistory 
               onClick={() => downloadSections(sections, sources.map.bounds, alignment.osm, sources.scale)}>
               Save sections GeoJSON
             </Button>
+            <ButtonLink to="/completion">Continue to Vyplňovač</ButtonLink>
             <ButtonLink to="/alignment">Back to Zarovnávač</ButtonLink>
           </Panel>
         </aside>

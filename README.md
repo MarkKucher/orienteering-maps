@@ -1,6 +1,6 @@
 # Orienteering Maps
 
-Prepare source material for an orienteering map. Load an OpenStreetMap extract and aerial image, align them in Zarovnávač, then split and classify mapped sections in Rozbíjač. You can save the alignment as JSON and the edited sections as GeoJSON. The default map scale is 1:4000.
+Prepare an editable orienteering map. Load an OpenStreetMap extract and aerial image, align them in Zarovnávač, split and classify sections in Rozbíjač, and export an OpenOrienteering Mapper file from Vyplňovač. The default map scale is 1:4000.
 
 ## Run locally
 
@@ -26,5 +26,5 @@ The server exposes `GET http://127.0.0.1:3001/api/health`. Run `npm run typechec
 
 ## Guides
 
-- Load source maps, demonstrate alignment and edit sections. [Map preparation demo](documentation/demo.md)
+- Run the workflow from loading sources to opening the exported map in Mapper. [Map preparation demo](documentation/demo.md)
 - Find the files responsible for each step and see where to add code or documentation. [Code and project structure](documentation/architecture.md)

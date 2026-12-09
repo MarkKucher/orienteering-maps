@@ -1,7 +1,7 @@
 import { localProjection, mapViewBox } from './mapCoordinates'
-import type { Bounds, LonLat } from './mapCoordinates'
+import type { Bounds, LonLat, Point } from './mapCoordinates'
 import { osmTags, readOsmAreas } from './osmAreas'
-import type { OsmWay } from './osmAreas'
+import type { OsmTags, OsmWay } from './osmAreas'
 
 function readBounds(element: Element): Bounds | null {
   const values = ['minlon', 'minlat', 'maxlon', 'maxlat'].map((name) =>
@@ -70,18 +70,19 @@ export function readOsm(xml: string, requestedBounds?: Bounds) {
   }
   const project = localProjection(bounds)
   const paths = { buildings: [] as string[], otherWays: [] as string[] }
+  const lineWays: { points: Point[]; tags: OsmTags }[] = []
   for (const way of ways) {
-    const path = way.points.map((coordinate, index) => {
-      const { x, y } = project(coordinate)
-      return `${index === 0 ? 'M' : 'L'}${x.toFixed(3)},${y.toFixed(3)}`
-    }).join(' ')
+    const points = way.points.map(project)
+    const path = points.map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(3)},${y.toFixed(3)}`).join(' ')
     const building = 'building' in way.tags && way.tags.building !== 'no'
     paths[building ? 'buildings' : 'otherWays'].push(path)
+    if (way.tags.highway || way.tags.waterway) lineWays.push({ points, tags: way.tags })
   }
   return {
     bounds,
     frame: mapViewBox(bounds, project),
     areas: readOsmAreas(document, ways, project),
+    lineWays,
     buildingPath: paths.buildings.join(' '),
     otherPath: paths.otherWays.join(' '),
     wayCount: ways.length,
