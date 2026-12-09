@@ -18,13 +18,25 @@ export function metresPerDegree(latitude: number) {
   }
 }
 
-export function localProjection(bounds: Bounds) {
+function localOrigin(bounds: Bounds) {
   const longitude = (bounds.west + bounds.east) / 2
   const latitude = (bounds.south + bounds.north) / 2
-  const metres = metresPerDegree(latitude)
+  return { longitude, latitude, metres: metresPerDegree(latitude) }
+}
+
+export function localProjection(bounds: Bounds) {
+  const { longitude, latitude, metres } = localOrigin(bounds)
   return ({ lon, lat }: LonLat): Point => ({
     x: (lon - longitude) * metres.longitude,
     y: (latitude - lat) * metres.latitude,
+  })
+}
+
+export function localUnprojection(bounds: Bounds) {
+  const { longitude, latitude, metres } = localOrigin(bounds)
+  return ({ x, y }: Point): LonLat => ({
+    lon: longitude + x / metres.longitude,
+    lat: latitude - y / metres.latitude,
   })
 }
 

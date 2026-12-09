@@ -11,6 +11,8 @@ type Props = {
   children: ReactNode
   // An editor may handle left-drag. Right-drag and touch still pan.
   onPrimaryDrag?: (delta: Point) => void
+  onMapClick?: (point: Point) => void
+  onMapHover?: (point: Point) => void
 }
 
 type Drag = {
@@ -18,9 +20,18 @@ type Drag = {
   previous: Point
   screenToMap: DOMMatrix
   onMove?: Props['onPrimaryDrag']
+  clickStart?: Point
 }
 
-export default function MapViewport({ frame, label, children, onPrimaryDrag }: Props) {
+function pointerPoint(event: PointerEvent<SVGSVGElement>, screenToMap: DOMMatrix) {
+  return new DOMPoint(event.clientX, event.clientY).matrixTransform(screenToMap)
+}
+
+function movedPastClick(event: PointerEvent<SVGSVGElement>, start: Point) {
+  return Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 4
+}
+
+export default function MapViewport({ frame, label, children, onPrimaryDrag, onMapClick, onMapHover }: Props) {
   const fitted = fitView(frame)
   const fittedWidth = fitted.width
   const [view, setView] = useState(fitted)
@@ -40,24 +51,49 @@ export default function MapViewport({ frame, label, children, onPrimaryDrag }: P
   useEffect(() => {
     const svg = map.current
     if (!svg) return
+    let lastPan = -Infinity
 
     const handleWheel = (event: WheelEvent) => {
-      const { deltaMode, deltaY } = event
-      if (event.ctrlKey || event.metaKey || deltaY === 0) return
+      const { deltaMode, deltaX, deltaY } = event
+      if (event.metaKey || (deltaX === 0 && deltaY === 0)) return
+      // Chrome and Firefox send touchpad pinches as Ctrl-modified wheel events.
+      const pinch = event.ctrlKey
       event.preventDefault()
       if (drag.current) return
       const matrix = svg.getScreenCTM()
       if (!matrix) return
+      const screenToMap = matrix.inverse()
 
-      let pixels = deltaY
-      if (deltaMode === WheelEvent.DOM_DELTA_LINE) pixels *= 16
-      if (deltaMode === WheelEvent.DOM_DELTA_PAGE) pixels *= svg.clientHeight
-      const factor = Math.exp(Math.max(-1, Math.min(1, pixels * 0.002)))
-      const anchor = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
+      // Browsers use wheel events for both devices. A swipe usually starts with
+      // sideways movement or small pixel steps, and can accelerate as it continues.
+      const swipe = !pinch && (deltaX !== 0 || (deltaMode === WheelEvent.DOM_DELTA_PIXEL
+        && (Math.abs(deltaY) < 40 || event.timeStamp - lastPan < 160)))
+      if (swipe) lastPan = event.timeStamp
+
+      let pixelsX = deltaX
+      let pixelsY = deltaY
+      if (deltaMode === WheelEvent.DOM_DELTA_LINE) {
+        pixelsX *= 16
+        pixelsY *= 16
+      } else if (deltaMode === WheelEvent.DOM_DELTA_PAGE) {
+        pixelsX *= svg.clientWidth
+        pixelsY *= svg.clientHeight
+      }
+
+      if (!pinch && (swipe || event.shiftKey)) {
+        // A direction vector (w = 0) uses the SVG scale without its translation.
+        const delta = new DOMPoint(pixelsX, pixelsY, 0, 0).matrixTransform(screenToMap)
+        setView(current => ({ ...current, x: current.x + delta.x, y: current.y + delta.y }))
+        return
+      }
+
+      const zoomRate = pinch ? 0.01 : 0.002
+      const factor = Math.exp(Math.max(-1, Math.min(1, pixelsY * zoomRate)))
+      const anchor = new DOMPoint(event.clientX, event.clientY).matrixTransform(screenToMap)
       zoom(factor, anchor)
     }
 
-    // Cancel page scrolling while the pointer is over the map.
+    // Keep scrolling and pinch zoom on the map while the pointer is over it.
     svg.addEventListener('wheel', handleWheel, { passive: false })
     return () => svg.removeEventListener('wheel', handleWheel)
   }, [zoom])
@@ -69,18 +105,31 @@ export default function MapViewport({ frame, label, children, onPrimaryDrag }: P
     const matrix = event.currentTarget.getScreenCTM()
     if (!matrix) return
     const screenToMap = matrix.inverse()
-    const start = new DOMPoint(event.clientX, event.clientY).matrixTransform(screenToMap)
+    const start = pointerPoint(event, screenToMap)
     const onMove = primaryButton && event.pointerType !== 'touch' ? onPrimaryDrag : undefined
-    drag.current = { pointerId: event.pointerId, previous: start, screenToMap, onMove }
-    setPanning(!onMove)
+    const clickStart = primaryButton && onMapClick ? { x: event.clientX, y: event.clientY } : undefined
+    drag.current = { pointerId: event.pointerId, previous: start, screenToMap, onMove, clickStart }
+    setPanning(!onMove && !clickStart)
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   function moveDrag(event: PointerEvent<SVGSVGElement>) {
     const active = drag.current
-    if (!active || active.pointerId !== event.pointerId) return
+    if (!active) {
+      if (onMapHover) {
+        const matrix = event.currentTarget.getScreenCTM()
+        if (matrix) onMapHover(pointerPoint(event, matrix.inverse()))
+      }
+      return
+    }
+    if (active.pointerId !== event.pointerId) return
+    if (active.clickStart) {
+      if (!movedPastClick(event, active.clickStart)) return
+      active.clickStart = undefined
+      setPanning(!active.onMove)
+    }
     // Keep the transform from drag-start so panning cannot affect the next delta.
-    const current = new DOMPoint(event.clientX, event.clientY).matrixTransform(active.screenToMap)
+    const current = pointerPoint(event, active.screenToMap)
     const delta = { x: current.x - active.previous.x, y: current.y - active.previous.y }
     active.previous = current
     if (active.onMove) {
@@ -96,17 +145,27 @@ export default function MapViewport({ frame, label, children, onPrimaryDrag }: P
     setPanning(false)
   }
 
+  function finishDrag(event: PointerEvent<SVGSVGElement>) {
+    const active = drag.current
+    if (active?.pointerId !== event.pointerId) return
+    stopDrag(event)
+    if (active.clickStart && !movedPastClick(event, active.clickStart)) {
+      onMapClick?.(pointerPoint(event, active.screenToMap))
+    }
+  }
+
   return (
     <div className={styles.viewport}>
       <svg
         ref={map}
         className={styles.map}
-        style={{ cursor: panning ? 'grabbing' : onPrimaryDrag ? 'move' : 'grab' }}
+        style={{ cursor: panning ? 'grabbing' : onPrimaryDrag ? 'move' : onMapClick ? 'crosshair' : 'grab' }}
         viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
         role="img"
         aria-label={label}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
+        onPointerUp={finishDrag}
         onPointerCancel={stopDrag}
         onLostPointerCapture={stopDrag}
         onContextMenu={event => event.preventDefault()}

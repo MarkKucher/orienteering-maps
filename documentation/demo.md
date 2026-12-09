@@ -13,10 +13,18 @@ For a classroom demo, also bring a pair of local files covering the same area. U
 ## Align the layers
 
 1. In **Zarovnávač**, find a landmark visible in both layers, such as a road junction or the corner of a building.
-2. Choose **Aerial photo** or **OSM vectors** under **Adjust layer**. Left-drag to move the chosen layer. Right-drag to pan the view, scroll to zoom, and use **Fit** to return to the opening view.
+2. Choose **Aerial photo** or **OSM vectors** under **Adjust layer**. Left-drag to move the chosen layer. Pan the view with a two-finger touchpad swipe or a right-drag. If a swipe zooms on your setup, hold **Shift** while swiping to pan. Spread two fingers to zoom in and pinch them together to zoom out. The mouse wheel and **+** and **−** buttons also zoom. **Fit** returns to the opening view.
 3. Use the east and north offsets for adjustments in metres, rotation for clockwise degrees, and layer scale for a size multiplier. Lower the opacity if a landmark is hard to see. Check a second landmark to see whether the adjustment works across the area.
 4. Select **Save alignment JSON**. Keep it with the original input files or a record of the coordinate selection. Open **Sources**, load the same area, and choose the saved file under **Alignment JSON (optional)** to restore the adjustments.
 
 At 1:4000, 1 mm on paper represents 4 m on the ground. You can point to the map scale in the overlay footer while zooming the canvas or adjusting a layer. Each of those controls has its own effect.
 
-The current demo ends with saving and reopening the alignment. [Planned workflow](architecture.md#planned-modules)
+## Split and classify sections
+
+1. Select **Continue to Rozbíjač** from Zarovnávač. The editor uses the same loaded sources and alignment.
+2. Click a section or pick it from the **Section** list. If you are using the Petržalka practice files from the prototype, try the park with ID `way/405922077`.
+3. Choose **Draw a cut**. Click just outside the section on each side so the straight line crosses its outer boundary twice. Keep the line clear of holes such as courtyards. Zoom or pan to see where to place the two clicks.
+4. Choose one of the resulting pieces and change its **Section type** to a class such as **Paving**, **Forest** or **Open land with trees**. **Undo last edit** steps back through cuts and classifications.
+5. Select **Save sections GeoJSON** and keep it alongside the original inputs and your alignment JSON. The downloaded file contains geographic polygons with the chosen classes and OSM source IDs.
+
+The current demo ends with the section export. [Planned workflow](architecture.md#planned-modules)

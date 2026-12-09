@@ -35,7 +35,14 @@
 .opacity { display: grid; gap: 3px; margin-top: 14px; font-size: 0.875rem; }
 .opacity input { margin: 4px 0 0; width: 100%; }
 .opacity output { color: #365447; font-family: var(--mono); }
-.configActions { margin-top: 15px; padding-top: 13px; border-top: 1px solid #d5ded5; }
+.configActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid #d5ded5;
+}
 .mapInfo {
   padding: 8px 13px;
   flex-wrap: wrap;

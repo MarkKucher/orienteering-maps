@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
+import AerialLayer from '../../shared/map/AerialLayer'
 import MapViewport from '../../shared/map/MapViewport'
 import OsmLayer from '../../shared/map/OsmLayer'
 import type { Point } from '../../shared/map/mapCoordinates'
@@ -8,7 +9,7 @@ import { Button, ButtonLink } from '../../shared/ui/Button'
 import NumberField from '../../shared/ui/NumberField'
 import PageHeading from '../../shared/ui/PageHeading'
 import Panel from '../../shared/ui/Panel'
-import { initialAlignment, layerTransform, minimumLayerScale, moveLayer, photoPlacement } from './alignment'
+import { initialAlignment, layerTransform, minimumLayerScale, moveLayer } from './alignment'
 import type { Alignment, AlignmentLayer, LayerAlignment } from './alignment'
 import { downloadAlignmentConfig } from './alignmentConfig'
 import styles from './AlignmentPage.module.scss'
@@ -57,7 +58,9 @@ export default function AlignmentPage({ sources, alignment, setAlignment }: Prop
                 <Button aria-pressed={selectedLayer === 'photo'} onClick={() => setSelectedLayer('photo')}>Aerial photo</Button>
                 <Button aria-pressed={selectedLayer === 'osm'} onClick={() => setSelectedLayer('osm')}>OSM vectors</Button>
               </div>
-              <p className={styles.dragHelp}>Left-drag to move the selected layer. Right-drag to pan. Scroll to zoom.</p>
+              <p className={styles.dragHelp}>
+                Left-drag to move the selected layer. Right-drag or swipe with two fingers to pan. Pinch or use the mouse wheel to zoom.
+              </p>
               <div className={styles.fields} key={selectedLayer}>
                 <NumberField label="East offset" unit="m" value={layer.east} onChange={east => updateLayer({ east })} />
                 <NumberField label="North offset" unit="m" value={layer.north} onChange={north => updateLayer({ north })} />
@@ -72,6 +75,7 @@ export default function AlignmentPage({ sources, alignment, setAlignment }: Prop
               </div>
               <div className={styles.configActions}>
                 <Button variant="primary" onClick={() => downloadAlignmentConfig(alignment)}>Save alignment JSON</Button>
+                <ButtonLink to="/separator">Continue to Rozbíjač</ButtonLink>
               </div>
             </Panel>
           </aside>
@@ -91,9 +95,9 @@ export default function AlignmentPage({ sources, alignment, setAlignment }: Prop
               onPrimaryDrag={dragLayer}
             >
               {showPhoto && (
-                <image
-                  href={sources.photo.url}
-                  {...photoPlacement(sources.map.frame.width, sources.photo.width, sources.photo.height)}
+                <AerialLayer
+                  photo={sources.photo}
+                  mapWidth={sources.map.frame.width}
                   transform={layerTransform(alignment.photo)}
                   opacity={alignment.photo.opacity / 100}
                 />

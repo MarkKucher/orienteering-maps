@@ -1,0 +1,46 @@
+@use '../../shared/ui/controls';
+
+.workspace {
+  display: grid;
+  grid-template-areas: 'canvas sidebar';
+  grid-template-columns: minmax(0, 1fr) minmax(255px, 310px);
+  align-items: start;
+  gap: 16px;
+}
+
+.sidebar { grid-area: sidebar; min-width: 0; }
+.canvas { grid-area: canvas; padding: 0; overflow: hidden; }
+.controls { display: grid; gap: 12px; }
+.controls p { margin: 0; font-size: 0.875rem; }
+.controls .error { color: #9c3420; }
+
+.field { @include controls.field-label(5px); }
+.field select {
+  @include controls.input-surface;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  color: #385048;
+  font: inherit;
+  font-weight: 400;
+}
+
+.actions, .layers { display: flex; flex-wrap: wrap; gap: 8px; }
+.layers label { display: flex; align-items: center; gap: 5px; }
+.layers input { margin: 0; }
+
+.mapBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 15px;
+  color: #516159;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 730px) {
+  .workspace { grid-template-areas: 'sidebar' 'canvas'; grid-template-columns: minmax(0, 1fr); }
+}

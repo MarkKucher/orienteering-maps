@@ -17,9 +17,11 @@ export async function loadOnlineSources(bounds: Bounds, scale: number, signal: A
   const { width, height } = validateArea(requestedBounds)
   const pixelsPerMetre = 1600 / Math.max(width, height)
 
-  // Overpass uses south, west, north, east. Request all nodes used by those ways.
+  // Include multipolygons and the ways and nodes needed to assemble their rings.
   const mapUrl = new URL(overpassUrl)
-  mapUrl.searchParams.set('data', `[out:xml][timeout:20];way(${south},${west},${north},${east});out body;>;out skel qt;`)
+  const box = `${south},${west},${north},${east}`
+  mapUrl.searchParams.set('data',
+    `[out:xml][timeout:20];(way(${box});rel["type"="multipolygon"](${box}););(._;way(r););out body;node(w);out skel qt;`)
 
   // WMS 1.1.1 orders its WGS84 box west, south, east, north.
   const photoUrl = new URL(orthoUrl)

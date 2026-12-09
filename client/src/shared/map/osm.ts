@@ -1,5 +1,7 @@
 import { localProjection, mapViewBox } from './mapCoordinates'
 import type { Bounds, LonLat } from './mapCoordinates'
+import { osmTags, readOsmAreas } from './osmAreas'
+import type { OsmWay } from './osmAreas'
 
 function readBounds(element: Element): Bounds | null {
   const values = ['minlon', 'minlat', 'maxlon', 'maxlat'].map((name) =>
@@ -31,20 +33,20 @@ export function readOsm(xml: string, requestedBounds?: Bounds) {
   }
 
   // OSM ways reference node IDs. Do not join across a missing node.
-  const ways: { points: LonLat[]; building: boolean }[] = []
+  const ways: OsmWay[] = []
   let skippedWays = 0
   for (const way of document.querySelectorAll('osm > way')) {
-    const references = Array.from(way.querySelectorAll('nd'))
-    const points = references.flatMap((node) => {
-      const location = nodes.get(node.getAttribute('ref') ?? '')
+    const refs = Array.from(way.querySelectorAll('nd'), node => node.getAttribute('ref') ?? '')
+    const points = refs.flatMap(ref => {
+      const location = nodes.get(ref)
       return location ? [location] : []
     })
-    if (points.length < 2 || points.length !== references.length) {
+    if (points.length < 2 || points.length !== refs.length) {
       skippedWays++
       continue
     }
-    const building = way.querySelector('tag[k="building"]:not([v="no"])') !== null
-    ways.push({ points, building })
+    const id = way.getAttribute('id') ?? `imported-${ways.length + 1}`
+    ways.push({ id, refs, points, tags: osmTags(way) })
   }
   if (ways.length === 0) {
     throw new Error('The OSM file has no drawable ways. Download an extract that includes ways and their nodes.')
@@ -73,10 +75,13 @@ export function readOsm(xml: string, requestedBounds?: Bounds) {
       const { x, y } = project(coordinate)
       return `${index === 0 ? 'M' : 'L'}${x.toFixed(3)},${y.toFixed(3)}`
     }).join(' ')
-    paths[way.building ? 'buildings' : 'otherWays'].push(path)
+    const building = 'building' in way.tags && way.tags.building !== 'no'
+    paths[building ? 'buildings' : 'otherWays'].push(path)
   }
   return {
+    bounds,
     frame: mapViewBox(bounds, project),
+    areas: readOsmAreas(document, ways, project),
     buildingPath: paths.buildings.join(' '),
     otherPath: paths.otherWays.join(' '),
     wayCount: ways.length,
